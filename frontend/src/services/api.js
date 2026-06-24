@@ -1,11 +1,31 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL || '/api';
+const normalizeBaseURL = (url) => url.replace(/\/$/, '');
+
+const baseURL = import.meta.env.VITE_API_URL
+  ? normalizeBaseURL(import.meta.env.VITE_API_URL)
+  : '/api';
 
 const api = axios.create({
   baseURL,
   headers: { 'Content-Type': 'application/json' },
 });
+
+export const getApiErrorMessage = (error, fallback = 'Request failed') => {
+  if (!error.response) {
+    if (error.code === 'ERR_NETWORK') {
+      return 'Cannot reach the API server. Check VITE_API_URL on Vercel or vercel.json backend URL.';
+    }
+    return error.message || fallback;
+  }
+
+  const data = error.response.data;
+  if (data?.errors?.length) {
+    return data.errors.map((entry) => entry.message).join(', ');
+  }
+
+  return data?.message || fallback;
+};
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
