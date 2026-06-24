@@ -102,3 +102,46 @@ See [docs/SCHEMA.sql](docs/SCHEMA.sql) for SQL-equivalent schema reference (Mong
 | JWT_SECRET   | JWT signing secret           | (required)                           |
 | JWT_EXPIRE   | Token expiration             | 7d                                   |
 | NODE_ENV     | Environment                  | development                          |
+| FRONTEND_URL | Allowed CORS origin (prod)   | (optional)                           |
+
+### Frontend (`frontend/.env`)
+
+| Variable       | Description                         | Default   |
+|----------------|-------------------------------------|-----------|
+| VITE_API_URL   | Backend API URL (required on Render) | `/api` (local proxy) |
+
+## Deploy on Render
+
+Deploy **two services** from [github.com/Mr-praveen1108/Aerobyte](https://github.com/Mr-praveen1108/Aerobyte).
+
+### 1. Backend (Web Service)
+
+| Setting         | Value              |
+|-----------------|--------------------|
+| Root Directory  | `backend`          |
+| Build Command   | `npm install`      |
+| Start Command   | `npm start`        |
+
+**Environment variables:** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRE`, `NODE_ENV=production`, `FRONTEND_URL=https://your-frontend.onrender.com`
+
+After deploy, run **Shell** once: `npm run seed`
+
+### 2. Frontend (Web Service or Static Site)
+
+**Web Service (recommended with this repo):**
+
+| Setting         | Value                              |
+|-----------------|------------------------------------|
+| Root Directory  | `frontend`                         |
+| Build Command   | `npm install && npm run build`     |
+| Start Command   | `npm start`                        |
+
+**Environment variable (set before build):**
+
+```
+VITE_API_URL=https://your-backend.onrender.com/api
+```
+
+**Static Site alternative:** same build command, Publish Directory `dist`, no start command.
+
+> `VITE_API_URL` is embedded at **build time**. Redeploy frontend after changing it.
